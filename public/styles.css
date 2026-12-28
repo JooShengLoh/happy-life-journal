@@ -78,3 +78,25 @@ body{background:radial-gradient(ellipse at 62% 5%,#231846,transparent 44rem),#0d
 .spark{position:fixed;border-radius:100%;width:6px;height:6px;z-index:50;pointer-events:none}
 @media(max-width:365px){.hello{margin-top:9px}.returnDay{top:40%}.caption{bottom:10px}.caption b{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.photoCard[aria-expanded=true]{animation:focusCard .48s ease-out}.week [aria-pressed=true]{animation:pop .36s ease-out}@keyframes focusCard{40%{transform:perspective(500px) rotateX(6deg) scale(.96);box-shadow:0 0 26px #93ffe58c}}}
+.welcome{height:auto;margin:3px 2px 13px;gap:8px}.hello{margin:0}.welcome h1{font:italic 32px/1 Georgia;letter-spacing:-.035em}.welcome:before{display:none}
+.pick{margin-top:3px;padding:3px 0}.dial,.returnDay{position:static}.dial{margin-left:auto}.returnDay{padding:6px}
+.stories{position:relative;overflow:hidden;border-radius:27px;margin-bottom:14px;background:#19172b}
+.reel{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.reel::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;position:relative;isolation:isolate;overflow:hidden;height:clamp(210px,59vw,304px);text-align:left;padding:0 6%;scroll-snap-align:start;scroll-snap-stop:always;touch-action:pan-x pan-y pinch-zoom}
+.slide:active:not(:disabled){transform:none}
+.scene{position:absolute;top:50%;right:-5%;width:87%;aspect-ratio:1;z-index:-2;background-image:url('./moments.webp');background-size:200% 200%;transform:translate(var(--pan,0%),-50%) scale(1.015)}
+.slide:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#181527 0%,#181527 18%,#181527bc 34%,#18152705 74%),linear-gradient(0deg,#0c0b2266,transparent 45%);z-index:-1}
+.copy{display:grid;gap:12px;width:57%;color:white;position:relative;text-shadow:0 2px 10px #17122977}
+.copy small{font-size:13px;letter-spacing:.14em;color:#bcffef}
+.copy strong{font:600 clamp(23px,6.5vw,36px)/1.13 Georgia,'Songti SC',serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.copy>span{justify-self:start;background:#d4fff3;border-radius:30px;padding:10px 16px;color:#172339;font-size:14px;font-weight:600;text-shadow:none}
+.indicators{display:flex;position:absolute;right:12px;bottom:7px}.indicators button{padding:15px 4px}.indicators i{display:block;border-radius:9px;background:#ffffff88;width:8px;height:5px;transition:width .35s}.indicators [aria-pressed=true] i{width:25px;background:#fff}
+.photoCard,.photoCard:nth-child(even){border-radius:22px;aspect-ratio:auto;height:126px;background:linear-gradient(130deg,#332c52,#1a1732);border-color:#ffffff15}
+.photoCard:after{display:none}.photoCard:nth-child(1),.photoCard:nth-child(4){background:linear-gradient(120deg,#193842,#162136)}
+.marker{position:absolute;top:15px;left:15px;color:#99fce2;font:26px/1 system-ui}.m1,.m2{color:#e5c9ff}
+.trace{position:absolute;left:50px;top:15px;height:24px;display:flex;gap:3px;align-items:flex-end}.trace i{width:5px;background:#a8f8de;border-radius:7px;transition:height .4s}.m1+.trace i,.m2+.trace i{background:#caadff}
+.photoCard .plus{width:28px;line-height:26px;background:#ffffff12;border:0}
+.caption{inset:auto 15px 14px}.caption b{font-size:20px}.caption small{font-size:13px;color:#d7d5ec}
+@media(max-width:370px){.trace{left:43px;gap:2px}.trace i{width:4px}.slide{padding-left:5%}.dial{gap:5px}.dial:before{width:32px;height:32px}}
+@media(prefers-reduced-motion:no-preference){.scene{animation:breathePhoto 13s ease-in-out infinite alternate}@keyframes breathePhoto{to{transform:translate(var(--pan,0%),-50%) scale(1.09)}}}

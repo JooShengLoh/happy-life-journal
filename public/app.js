@@ -65,59 +65,35 @@ function field(label,name,value,placeholder='',kind='textarea',max=2000){return 
 function section(name,sub=''){return '<div class="section-title"><h2>'+name+'</h2><span>'+sub+'</span></div>'}
 function dateBar(mode,s,title,sub=''){return '<div class="datebar">'+button('dateprev','‹','data-mode="'+mode+'" aria-label="上一日或上一期"')+'<div class="datewrap"><strong>'+esc(title)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+(mode==='daily'?'<input type="date" aria-label="选择日期" data-field="date" min="'+MIN_DATE+'" max="'+MAX_DATE+'" value="'+esc(s)+'">':'')+'</div>'+button('datenext','›','data-mode="'+mode+'" aria-label="下一日或下一期"')+'</div>'}
 function hero(eyebrow,title,sub){return '<section class="hero"><span class="eyebrow">'+eyebrow+'</span><h1>'+title+'</h1><p>'+sub+'</p></section>'}
-let phase=0,turn=0,cancelBloom;
-function bloom(){
- cancelBloom?.();
- const c=document.querySelector('#bloom');if(!c)return;
- const ctx=c.getContext('2d');if(!ctx)return;
- const host=c.parentElement, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const tau=Math.PI*2,{sin,cos,pow}=Math;
- let frame=0,visible=true,start=performance.now(),last=-100,down=null,drag=false,from=phase,change=-5000;
- const shapes=[[],[],[]],steps=198,layers=34;
- for(let j=0;j<layers;j++){
-  const f=j/(layers-1);
-  for(let i=0;i<=steps;i++){
-   const a=tau*i/steps;
-   let r=(.32+.68*f)*(.69+.29*cos(6*a+2.6*f));
-   shapes[0].push([r*cos(a),r*sin(a),.38*sin(3*a+3*f)*f+.23*cos(5*f)]);
-   const b=a*2+tau*f,R=.62+.28*cos(b);
-   shapes[1].push([R*cos(a),R*sin(a),.36*sin(b)+.14*sin(3*a)]);
-   shapes[2].push([.95*pow(sin(a),3)*(.28+.72*f),-(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a)+2)*(.26+.74*f)/18,.16*sin(3*a+5*f)]);
-  }
- }
- function draw(now){
-  frame=0;if(!visible||document.hidden)return;
-  if(!reduce&&now-last<32){frame=requestAnimationFrame(draw);return}last=now;
-  const t=reduce?0:(now-start)/1000,q=reduce?1:Math.min(1,(now-change)/1000),u=q*q*(3-2*q);
-  const spin=turn+.35*sin(.54*t)+3.14*sin(q*Math.PI),tilt=.36+.24*cos(.66*t),size=132*(1+.034*sin(t*1.8)+.18*sin(q*Math.PI));
-  const A=cos(spin),B=sin(spin),C=cos(tilt),D=sin(tilt);
-  ctx.setTransform(2,0,0,2,320,320);ctx.clearRect(-160,-160,320,320);
-  ctx.globalCompositeOperation='lighter';
-  for(let j=0;j<layers;j++){
-   const hue=176+130*j/layers+13*sin(t*.5);ctx.beginPath();
-   ctx.fillStyle='hsla('+hue+',90%,72%,.85)';
-   for(let i=0;i<=steps;i++){
-    const k=j*(steps+1)+i,p=shapes[from][k],v=shapes[phase][k];
-    const x=p[0]*(1-u)+v[0]*u,y=p[1]*(1-u)+v[1]*u,z=p[2]*(1-u)+v[2]*u;
-    const h=x*B+y*A,depth=h*D+z*C,s=size/(1.1-depth*.23),X=(x*A-y*B)*s,Y=(h*C-z*D)*s;
-    ctx.lineTo(X,Y);
-    if((i+j*3)%5===0){const w=.95+depth*.66+.36*sin(i+t*3);ctx.fillRect(X,Y,w,w)}
-   }
-   ctx.strokeStyle='hsla('+hue+',98%,66%,'+(.24+.15*cos(j*.48-t*2))+')';ctx.lineWidth=.82;ctx.stroke();
-  }
-  if(!reduce)frame=requestAnimationFrame(draw);
- }
- function restart(){cancelAnimationFrame(frame);last=-100;draw(performance.now())}
- host.onpointerdown=e=>{down=[e.clientX,turn];drag=false;host.setPointerCapture?.(e.pointerId)};
- host.onpointermove=e=>{if(!down)return;const dx=e.clientX-down[0];if(Math.abs(dx)>5)drag=true;if(drag){turn=down[1]+dx*.019;if(reduce)restart()}};
- host.onpointerup=host.onpointercancel=()=>down=null;
- host.onclick=e=>{if(drag&&e.detail){drag=false;return}from=phase;phase=(phase+1)%3;change=performance.now();turn=0;restart()};
- const io=typeof IntersectionObserver==='function'?new IntersectionObserver(([item])=>{visible=item.isIntersecting;restart()}):null;
- io?.observe(c);document.addEventListener('visibilitychange',restart);
- cancelBloom=()=>{io?.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',restart)};
- restart();
+let storyIndex=0;
+function stories(t){
+ const hour=new Date().getHours(),day=dt(date).getUTCDay();
+ const plans=[['move',0,'运动',courses[day]],['growth',2,'学习','阅读与 AI'],['life',3,'生活','给自己一点时间'],['sleep',1,'睡眠','昨晚睡得好吗？']];
+ if(t)plans.unshift(['journey',3,'旅行中',t.place]);
+ const selected=t?0:hour<12||hour===16&&day===5?0:hour<17?1:hour<21?2:3;
+ const slides=plans.slice(selected).concat(plans.slice(0,selected));
+ return '<div class="stories"><div class="reel" aria-label="生活相册">'+slides.map(([key,img,label,title])=>{
+ const group=baskets().find(g=>g.k===key);
+ const text=key==='move'&&entry().course?entry().course:title;
+ return button('story','<span class="scene photo'+img+'"></span><span class="copy"><small>'+label+'</small><strong>'+esc(text)+'</strong><span>'+(group?'去记录':key==='journey'?'记录三餐':'写日记')+'  ↗</span></span>','data-id="'+key+'"','slide')
+ }).join('')+'</div><div class="indicators">'+slides.map(([,img,label],i)=>button('slideTo','<i></i>','aria-label="'+label+'" data-val="'+i+'" aria-pressed="'+(i===storyIndex)+'"')).join('')+'</div></div>';
 }
-
+function wireStories(){
+ const el=document.querySelector('.reel');if(!el)return;
+ storyIndex=Math.min(storyIndex,el.children.length-1);
+ el.scrollLeft=storyIndex*el.clientWidth;
+ el.onscroll=()=>{
+ const x=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollLeft/el.clientWidth)));
+ storyIndex=x;
+ Array.from(el.children).forEach((child,i)=>{child.querySelector('.scene').style.setProperty('--pan',(el.scrollLeft/el.clientWidth-i)*12+'%')});
+ document.querySelectorAll('.indicators button').forEach((b,i)=>b.setAttribute('aria-pressed',String(x===i)));
+ };
+ el.onscroll();
+}
+function trace(g){
+ const start=bounds(date,'week')[0],values=Array.from({length:7},(_,i)=>g.hs.reduce((a,h)=>a+Number(entry(shift(start,i)).values[h.id]||0),0));
+ return '<span class="trace" aria-label="本周有记录的天数 '+values.filter(Boolean).length+'">'+values.map((v,i)=>'<i style="height:'+(v?18+82*v/Math.max(...values):12)+'%;opacity:'+(v?1:.32)+'"></i>').join('')+'</span>';
+}
 let opened='',mealIndex=0;
 function baskets(){
   const live=db.habits.filter(h=>h.active);
@@ -134,12 +110,12 @@ function brief(g,e){
 function front(e,t){
  const list=baskets(), n=list.flatMap(g=>g.hs).length,start=bounds(date,'week')[0];
  const d=dt(date),done=db.habits.filter(h=>h.active&&positive(e.values[h.id])).length;
- return '<div class="welcome"><button class="sculpt" aria-label="轻点变形，左右拖动旋转"><canvas id="bloom" width="640" height="640"></canvas></button><div class="hello"><h1>'+(date===nowDate()?'<i>Hello,</i>Teresa':short(date))+'</h1><div class="pick">'+long(date)+' · 星期'+weekdays[d.getUTCDay()]+' ⌄<input aria-label="选择日期" type="date" data-field="date" value="'+date+'" min="'+MIN_DATE+'" max="'+MAX_DATE+'"></div></div>'+
+ return '<div class="welcome"><div class="hello"><h1>'+(date===nowDate()?'Teresa':short(date))+'</h1><div class="pick">'+long(date)+' · 星期'+weekdays[d.getUTCDay()]+' ⌄<input aria-label="选择日期" type="date" data-field="date" value="'+date+'" min="'+MIN_DATE+'" max="'+MAX_DATE+'"></div></div>'+
  (date!==nowDate()?button('today','今天','','returnDay'):'')+
  '<div class="dial" style="--pct:'+100*done/(n||1)+'%"><div><strong id="doneNumber">'+done+'</strong><small>已打卡 / '+n+'</small></div></div></div>'+
- '<div class="week">'+button('weekstep','‹','data-val="-7" aria-label="上周"')+Array.from({length:7},(_,i)=>{
+ stories(t)+'<div class="week">'+button('weekstep','‹','data-val="-7" aria-label="上周"')+Array.from({length:7},(_,i)=>{
  const s=shift(start,i);return button('openday','<small>'+weekdays[dt(s).getUTCDay()]+'</small><b>'+dt(s).getUTCDate()+'</b>','data-date="'+s+'" aria-label="'+long(s)+'" aria-pressed="'+(s===date)+'" '+(validDate(s)?'':'disabled'),hasEntry(db.entries[s])?'noted':'')}).join('')+button('weekstep','›','data-val="7" aria-label="下周"')+'</div>'+
- (t?travelHTML(t):'')+'<div class="photoGrid">'+list.map(g=>button('panel','<span class="picture photo'+g.img+'"></span><span class="plus">'+(opened===g.k?'−':'+')+'</span><span class="caption"><em>'+['MOVE','REST','LEARN','LIFE'][g.img]+'</em><b>'+g.title+'</b><small id="sum-'+g.k+'">'+esc(brief(g,e))+'</small></span>','data-id="'+g.k+'" aria-expanded="'+(opened===g.k)+'"','photoCard')).join('')+'</div>'+
+ (t?travelHTML(t):'')+'<div class="photoGrid">'+list.map(g=>button('panel','<span class="marker m'+g.img+'">'+['↗','☾','✧','♡'][g.img]+'</span>'+trace(g)+'<span class="plus">'+(opened===g.k?'−':'+')+'</span><span class="caption"><b>'+g.title+'</b><small id="sum-'+g.k+'">'+esc(brief(g,e))+'</small></span>','data-id="'+g.k+'" aria-expanded="'+(opened===g.k)+'"','photoCard')).join('')+'</div>'+
  list.filter(g=>opened===g.k).map(g=>'<section class="card drawer" id="drawer">'+g.hs.map(h=>habitHTML(h,e,t)).join('')+button('collapse','收起 ↑','','fold')+'</section>').join('');
 }
 function mealTabs(e){
@@ -183,12 +159,12 @@ function render(scroll=false){
  const prev=$('view').dataset.screen;
  $('view').dataset.screen=page;
  document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false')});$('view').innerHTML=page==='daily'?dailyHTML():page==='stats'?statsHTML():page==='calendar'?calendarHTML():settingsHTML()+(window.cloudDiary?.html()||'');if(!scroll)document.querySelectorAll('details[data-extra]').forEach(x=>{if(expanded.includes(x.dataset.extra))x.open=true});
- bloom();window.cloudDiary?.refresh();
+ wireStories();window.cloudDiary?.refresh();
  if(prev!==page||scroll)pulse($('view'),'arrive');
  if(scroll)window.scrollTo(0,0)}
 function setPage(p){if(!['daily','stats','calendar','settings'].includes(p))return;if(p==='stats')anchor=date;if(p==='calendar')calendar=date.slice(0,7)+'-01';tripOpen=false;page=p;render(true)}
-function chooseDay(s){if(!validDate(s))return;date=s;tripOpen=false;tripDraft=blankTrip(s);page='daily';render(true)}
-function updateDone(){for(const g of baskets()){const el=$('sum-'+g.k);if(el)el.textContent=brief(g,entry())}
+function chooseDay(s){if(!validDate(s))return;date=s;storyIndex=0;tripOpen=false;tripDraft=blankTrip(s);page='daily';render(true)}
+function updateDone(){for(const g of baskets()){const el=$('sum-'+g.k);if(el){el.textContent=brief(g,entry());const bars=el.closest?.("button")?.querySelector(".trace");if(bars)bars.outerHTML=trace(g)}}
  const dial=document.querySelector('.dial');if(dial)dial.style.setProperty('--pct',100*db.habits.filter(h=>h.active&&positive(entry().values[h.id])).length/(db.habits.filter(h=>h.active).length||1)+'%');
  const node=$('doneNumber');if(node)node.textContent=db.habits.filter(h=>h.active&&positive(entry().values[h.id])).length}
 function inputHandler(el){const f=el.dataset.field;if(!f)return;const v=el.value;if(f==='date'){if(validDate(v))chooseDay(v);return}if(f.startsWith('trip.')){tripDraft[f.slice(5)]=clean(v,500);return}if(f==='newHabitName'){newHabitName=clean(v,60);return}if(f==='newHabitKind'){newHabitKind=v;return}if(f.startsWith('habitname.')){const h=db.habits.find(x=>x.id===f.slice(10));if(h){h.name=clean(v,60);save()}return}if(f.startsWith('habitgoal.')){const h=db.habits.find(x=>x.id===f.slice(10));if(h){h.goal=num(Number(v),h.kind==='hours'?24:1440)||0;save()}return}
@@ -213,6 +189,9 @@ document.addEventListener('input',ev=>{if(ev.target instanceof HTMLElement&&ev.t
 document.addEventListener('change',ev=>{if(ev.target instanceof HTMLElement&&ev.target.matches('input[type=date],input[type=time],input[type=checkbox],select')&&ev.target.dataset.field)inputHandler(ev.target)});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-action]');if(!b||b.disabled)return;const a=b.dataset.action,id=b.dataset.id;let e;
 switch(a){
+case 'slideTo':{const reel=document.querySelector('.reel');reel.scrollTo({left:reel.clientWidth*Number(b.dataset.val),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+case 'story':{const group=baskets().find(g=>g.k===id);if(group){opened=id;render()}
+ document.querySelector(group?'#drawer':id==='journey'?'.mealTabs':'.mood')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
 case 'weekstep':chooseDay(inRange(shift(date,+b.dataset.val)));return;
 case 'pickmeal':mealIndex=+b.dataset.val;render();return;
 case 'panel':opened=opened===id?'':id;render();$('drawer')?.scrollIntoView({block:'nearest'});return;
