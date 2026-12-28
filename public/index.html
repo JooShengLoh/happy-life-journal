@@ -2,7 +2,7 @@
 <html lang="zh-MY">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f9f8f4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="成长日记">
+<meta name="theme-color" content="#0d0b1e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="成长日记">
 <meta name="description" content="个人离线生活记录日记，数据保存在本机。">
 <title>快乐成长日记</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./styles.css">
 <script defer src="./app.js"></script>
@@ -14,10 +14,10 @@
 <div id="storageWarning" class="warning" hidden role="alert"></div>
 <main id="view"></main>
 <nav class="nav" aria-label="主要页面">
-<button data-action="nav" data-page="daily"><span class="nav-icon">▤</span><span>每日</span></button>
-<button data-action="nav" data-page="stats"><span class="nav-icon">▥</span><span>统计</span></button>
-<button data-action="nav" data-page="calendar"><span class="nav-icon">▦</span><span>日历</span></button>
-<button data-action="nav" data-page="settings"><span class="nav-icon">⚙</span><span>设置</span></button>
+<button data-action="nav" data-page="daily"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3 21 11V21H15V14H9V21H3Z"/></svg></span><span>每日</span></button>
+<button data-action="nav" data-page="stats"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M12 20V4M20 20V9"/></svg></span><span>统计</span></button>
+<button data-action="nav" data-page="calendar"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7"/></svg></span><span>日历</span></button>
+<button data-action="nav" data-page="settings"><span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H7M11 7H21M3 17H13M17 17H21M11 7A2 2 0 1 1 7 7A2 2 0 1 1 11 7M17 17A2 2 0 1 1 13 17A2 2 0 1 1 17 17"/></svg></span><span>设置</span></button>
 </nav></div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>
 <noscript>打开手机浏览器的 JavaScript 后即可使用日记。</noscript>
