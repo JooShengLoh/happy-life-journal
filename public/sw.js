@@ -1,7 +1,7 @@
-const CACHE='happy-life-cloud-v1';
+const CACHE='happy-life-cloud-v2';
 const ROOT=new URL('./',self.registration.scope).href;
 const INDEX=new URL('./index.html',ROOT).href;
-const ASSETS=['./styles.css','./app.js','./cloud-sync.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const ASSETS=['./moments.webp','./styles.css','./app.js','./cloud-sync.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 // A navigation response must not retain a followed redirect (Cloudflare canonicalizes index.html to /).
 function navigationResponse(response){return new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers})}
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -34,3 +34,4 @@ self.addEventListener('fetch',event=>{
   }
   event.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(event.request,{ignoreSearch:true})||fetch(event.request)})());
 });
+
