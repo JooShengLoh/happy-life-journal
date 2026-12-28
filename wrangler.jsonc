@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "happy-life-journal-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "3d148e30-7af2-48d5-a368-31f1c808e67b",
       "migrations_dir": "migrations"
     }
   ]
