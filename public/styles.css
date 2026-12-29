@@ -153,3 +153,11 @@ body{background:radial-gradient(ellipse at 62% 5%,#231846,transparent 44rem),#0d
 @keyframes planeIn{from{transform:translate(-28px,16px) rotate(-10deg);opacity:.1}}
 @keyframes metricIn{from{opacity:.3;transform:translateY(12px)}}
 }
+.timeKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.timeKeys button{border-radius:12px;min-height:44px;font-size:clamp(13px,3.55vw,16px);font-weight:630;padding:4px 0;letter-spacing:-.025em;white-space:nowrap;background:#d7f6ee;color:#14554c;touch-action:manipulation}
+.timeKeys button:nth-child(n+5){background:#f1edfa;color:#63498a}
+.timeKeys button:active{background:#263859;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+.vista [data-shift]{transition:opacity .38s,transform .65s ease,fill .4s}
+.vista .ride{animation-fill-mode:backwards;transform:translateX(var(--ride))}
+}
