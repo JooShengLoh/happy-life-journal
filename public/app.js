@@ -107,6 +107,76 @@ function brief(g,e){
   if(total)return fmt(total)+(g.k==='sleep'?' 小时':' 分钟');
   return g.k==='move'?(currentTrip()?'旅行中':courses[dt(date).getUTCDay()]):g.k==='sleep'?'昨晚':g.hs.map(h=>h.name.split(' /')[0]).join(' · ');
 }
+function panorama(kind,e){
+ const v=e.values,minutes=k=>Number(v[k])||0;
+ const total={move:minutes('gym')+minutes('practice'),sleep:minutes('sleep'),growth:minutes('reading')+minutes('ai'),life:minutes('house')+minutes('tv')}[kind];
+ const mood=moods.findIndex(m=>m[0]===e.mood),rain=kind==='sky'&&mood===4;
+ const night=kind==='sleep'||kind==='life'||(kind==='sky'&&mood===3);
+ const palette=night?['#12183d','#7161ae','#484d86','#293565','#102345']:rain?['#436484','#aacaca','#62849a','#416a7f','#203b57']:kind==='growth'||(kind==='sky'&&mood===2)?['#007c80','#bce7c0','#61af9b','#227a79','#124551']:['#e3667e','#ffcf88','#ce7880','#824674','#392b58'];
+ const [top,bottom,far,mid,near]=palette;
+ const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const grad='vista'+kind;
+ const head=kind==='sky'?(moods[mood]?.[2]||'今天的心情'):fmt(total)+(kind==='sleep'?' 小时':' 分钟');
+ const moonX=kind==='sleep'?106+164*Math.min(total/12,1):268;
+ const moonY=kind==='sleep'?68-39*Math.sin(Math.min(total/12,1)*Math.PI):32;
+ let decor='';
+ if(kind==='move'){
+ const pos=25+272*total/(total+35);
+ decor=`<path d="M-10 106H330" stroke="#faad92" stroke-width="3"/><path d="M0 114H320" stroke="#ffca91" stroke-width="1.4" stroke-dasharray="15 10"/>
+ <g style="--ride:${pos}px" class="ride" transform="translate(${pos} 0)">
+ <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+ ${[-14,14].map(x=>`<circle cx="${x}" cy="94" r="10" stroke="#ffc2b2" stroke-width="2"/><path class="spoke" style="transform-origin:${x}px 94px" d="M${x-8} 94h16M${x} 86v16" stroke="#ffedcf" opacity=".72"/>`).join('')}
+ <path d="M-14 94L-6 81L0 94H-14M0 94L9 81H-6M14 94L8 76H13" stroke="#83fff1" stroke-width="2"/>
+ <path d="M-7 78L3 83L0 92M-7 78L-10 88L-3 95" stroke="#231640" stroke-width="4"/>
+ <path d="M-7 77L0 65" stroke="#56f9df" stroke-width="8"/>
+ <path d="M0 65L3 74L11 76" stroke="#ffe0b4" stroke-width="3"/></g>
+ <circle cx="3" cy="59" r="5" fill="#ffe0b4"/><path d="M-3 60Q-2 49 10 57L10 59Z" fill="#302150"/>
+ <path d="M-17 73h-10m5 6h-14" stroke="#ffdfd2" stroke-linecap="round"/></g>`;
+ }else if(kind==='growth'){
+ const n=total?Math.min(10,Math.ceil(total/5)):0;
+ decor=`<g transform="translate(235 91)"><ellipse cy="22" rx="42" ry="4" fill="#073547"/>
+ <path d="M0 2 Q-5 -15 2 ${-6*n}" stroke="#8cf9ae" stroke-width="3" fill="none"/>
+ ${times(n,i=>`<g transform="translate(0 ${-i*6}) scale(${i%2?-1:1} 1)"><g class="leaf" style="animation-delay:${i*.065}s"><path d="M0 0Q5 -20 29 -16Q23 3 0 0" fill="${i%2?'#89ed97':'#c8f880'}"/><path d="M0 0L21 -12" stroke="#56ba81"/></g></g>`)}
+ ${total>=30?`<g transform="translate(1 ${-6*n-4})"><g class="leaf" style="animation-delay:.65s">${times(7,i=>`<ellipse transform="rotate(${i*360/7})" cy="-8" rx="5" ry="8" fill="#ff99b8"/>`)}<circle r="6" fill="#ffdf75"/></g></g>`:''}
+ <path d="M-19 1H19L14 22H-14Z" fill="#e97b56"/><rect x="-21" width="42" height="6" rx="2" fill="#ffc096"/></g>`;
+ }else if(kind==='life'){
+ decor=`<path d="M168 105V58L206 34L244 58V105Z" fill="#ac677c"/><path d="M159 61L206 29L251 61" stroke="#39234e" stroke-width="9" fill="none"/><path d="M225 40V21" stroke="#39234e" stroke-width="10"/>
+ ${times(4,i=>`<circle class="smoke" style="animation-delay:-${i}s" cx="225" cy="17" r="4" fill="#ffe7cc"/>`)}
+ <rect x="197" y="78" width="17" height="27" rx="2" fill="#482950"/>
+ ${times(4,i=>`<rect x="${[176,219,176,219][i]}" y="${i<2?62:84}" width="14" height="13" rx="1" fill="${total>i*15?'#ffde87':'#382b56'}" class="${total>i*15?'light':''}" style="animation-delay:${.2*i}s"/>`)}`;
+ }
+ const weather=kind==='sky'&&mood===0?`<g fill="none" stroke-width="5">${['#ff7477','#ffc071','#ffe786','#8bebc1','#95caff'].map((color,i)=>`<path d="M${113+i*5} 95a${88-i*5} ${80-i*5} 0 0 1 ${176-10*i} 0" stroke="${color}" class="rainbow" pathLength="1"/>`).join('')}</g>`:'';
+ const starCount=night?(kind==='sleep'?Math.min(44,Math.round(total*4)):24):0;
+ const art=`<svg aria-hidden="true" viewBox="0 0 320 122" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="${grad}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+ <rect width="320" height="122" fill="url(#${grad})"/>
+ ${times(starCount,i=>`<circle cx="${(i*137+17*i*i+12)%319}" cy="${(i*39+9)%67}" r="${i%3*.5+.6}" fill="#fffbc1" class="twinkle" style="animation-delay:-${i*.3}s"/>`)}
+ ${weather}
+ <g transform="translate(${moonX} ${moonY})"><g class="rise">
+ ${night?'<path d="M-4 -17A18 18 0 1 0 17 5A16 16 0 0 1 -4 -17" fill="#fff5c4"/>':rain?'':'<circle r="24" fill="#ffdc9b" opacity=".25"/><circle r="16" fill="#fff5b1"/>'}
+ </g></g>
+ ${times(3,i=>`<g transform="translate(${[63,145,283][i]} ${[58,21,48][i]})"><path class="cloudDrift" style="animation-delay:-${i*2}s" d="M-25 0q1 -9 11 -7q5 -15 20 -4q12 -6 17 11Z" fill="white" opacity="${night?.16:.45}"/></g>`)}
+ <path d="M0 74L44 53L78 68L117 41L145 65L188 47L235 75L281 53L320 64V122H0Z" fill="${far}"/>
+ <path d="M0 67Q60 41 132 81T320 65V122H0Z" fill="${mid}"/>
+ <path d="M0 80Q91 101 163 89T320 86V122H0Z" fill="${near}"/>
+ ${times(10,i=>`<path transform="translate(${i<5?i*12:317-(i-5)*12} 94) scale(${1-(i%5)*.15})" d="M-11 0L0 -35L11 0Z" fill="${near}"/>`)}
+ ${kind==='sleep'?times(13,i=>`<path class="twinkle" d="M${120+(i*43)%155} ${94+i*2}h${6+i%6*2}" stroke="#b7ccff" opacity=".55" style="animation-delay:-${i*.2}s"/>`): ''}
+ ${rain?times(35,i=>`<path class="rain" style="animation-delay:-${(i*i*0.173+i*0.71)%1.2}s" d="M${(i*73+3*i*i)%320} 0l-3 8" stroke="#d5fcff"/>`):''}
+ ${decor}</svg>`;
+ return button('replay',art+'<b>'+esc(head)+'</b><span aria-hidden="true">↻</span>','aria-label="'+esc(head)+'，重播动画"','vista')
+}
+function plate(e){
+ const [id,,label]=meals[mealIndex],m=e.meals[id]||{},noted=!!(m.food?.trim()||m.time);
+ return `<div class="plating" style="--dish:${['#ffe9bc','#c9efdc','#dcd6ff','#ffd7d9'][mealIndex]}">
+ <svg viewBox="0 0 120 86" aria-hidden="true">
+ <ellipse cx="60" cy="46" rx="40" ry="39" fill="#352667" opacity=".12"/>
+ <circle cx="60" cy="42" r="39" fill="#fff"/><circle cx="60" cy="42" r="32" fill="#f4f1ec" stroke="#d5d4ce"/>
+ <path d="M10 14V73M5 14V30Q10 37 15 30V14M110 73V14Q100 21 105 44H110" stroke="#696370" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <g class="dishFood">
+ ${['<rect x="36" y="20" width="46" height="45" rx="10" fill="#ba692c" transform="rotate(16 60 42)"/><path d="M42 43Q38 17 62 29Q81 22 80 44T57 57Q41 61 42 43" fill="white"/><circle cx="61" cy="41" r="11" fill="#ffb528"/>','<ellipse cx="47" cy="44" rx="16" ry="24" fill="white"/><path d="M60 25Q90 16 84 52L67 56Z" fill="#ff8e66"/><path d="M65 31l17 6m-16 2l15 6" stroke="#ffe4ce" stroke-width="3"/><circle cx="60" cy="60" r="10" fill="#69bb59"/><circle cx="75" cy="58" r="9" fill="#379863"/>','<circle cx="60" cy="42" r="28" fill="#bf693b"/><path d="M41 30Q71 45 79 30M39 40Q69 56 80 40M41 50Q67 67 77 50" stroke="#ffda86" stroke-width="5" fill="none"/><ellipse cx="64" cy="29" rx="11" ry="9" fill="#fff"/><circle cx="64" cy="29" r="6" fill="#f6b523"/>','<circle cx="61" cy="41" r="23" fill="#aa5c37"/><circle cx="61" cy="41" r="20" fill="#fc9eab"/><circle cx="61" cy="41" r="8" fill="#faf6f3"/><path d="M50 32l4 -3m12 1l5 3m-3 18l3 2m-19 -6l-4 2" stroke="white" stroke-width="3"/>'][mealIndex]}
+ </g></svg><span>${label.replace('（选填）','')} <small id="dishStatus">${noted?'已记录 ✓':'待记录'}</small></span></div>`
+}
+
 function front(e,t){
  const list=baskets(), n=list.flatMap(g=>g.hs).length,start=bounds(date,'week')[0];
  const d=dt(date),done=db.habits.filter(h=>h.active&&positive(e.values[h.id])).length;
@@ -116,13 +186,13 @@ function front(e,t){
  stories(t)+'<div class="week">'+button('weekstep','‹','data-val="-7" aria-label="上周"')+Array.from({length:7},(_,i)=>{
  const s=shift(start,i);return button('openday','<small>'+weekdays[dt(s).getUTCDay()]+'</small><b>'+dt(s).getUTCDate()+'</b>','data-date="'+s+'" aria-label="'+long(s)+'" aria-pressed="'+(s===date)+'" '+(validDate(s)?'':'disabled'),hasEntry(db.entries[s])?'noted':'')}).join('')+button('weekstep','›','data-val="7" aria-label="下周"')+'</div>'+
  (t?travelHTML(t):'')+'<div class="photoGrid">'+list.map(g=>button('panel','<span class="marker m'+g.img+'">'+['↗','☾','✧','♡'][g.img]+'</span>'+trace(g)+'<span class="plus">'+(opened===g.k?'−':'+')+'</span><span class="caption"><b>'+g.title+'</b><small id="sum-'+g.k+'">'+esc(brief(g,e))+'</small></span>','data-id="'+g.k+'" aria-expanded="'+(opened===g.k)+'"','photoCard')).join('')+'</div>'+
- list.filter(g=>opened===g.k).map(g=>'<section class="card drawer" id="drawer">'+g.hs.map(h=>habitHTML(h,e,t)).join('')+button('collapse','收起 ↑','','fold')+'</section>').join('');
+ list.filter(g=>opened===g.k).map(g=>'<section class="card drawer" id="drawer">'+(g.k==='custom'?'':panorama(g.k,e))+g.hs.map(h=>habitHTML(h,e,t)).join('')+button('collapse','收起 ↑','','fold')+'</section>').join('');
 }
 function mealTabs(e){
  const [id,icon,label,hint]=meals[mealIndex],m=e.meals[id]||{};
- return section('饮食')+'<section class="card mealTabs"><div class="mealChoices">'+meals.map(([k,i,l],j)=>button('pickmeal',l.replace('（选填）',''),'data-val="'+j+'" aria-pressed="'+(mealIndex===j)+'"')).join('')+'</div><div class="meal"><div class="mealHead"><span>'+icon+' 用餐时间</span><label class="mealTime"><input aria-label="'+label+'时间" type="time" '+attrs('meal.'+id+'.time',m.time||'')+'></label></div>'+field('吃了什么？','meal.'+id+'.food',m.food||'',hint)+'</div></section>';
+ return section('饮食')+'<section class="card mealTabs"><div class="mealChoices">'+meals.map(([k,i,l],j)=>button('pickmeal',l.replace('（选填）',''),'data-val="'+j+'" aria-pressed="'+(mealIndex===j)+'"')).join('')+'</div>'+plate(e)+'<div class="meal"><div class="mealHead"><span>'+icon+' 用餐时间</span><label class="mealTime"><input aria-label="'+label+'时间" type="time" '+attrs('meal.'+id+'.time',m.time||'')+'></label></div>'+field('吃了什么？','meal.'+id+'.food',m.food||'',hint)+'</div></section>';
 }
-function dailyHTML(){const e=entry(),t=currentTrip();return front(e,t)+waterHTML(e)+mealTabs(e)+extraDailyHTML(e)+(t?'':travelHTML(t))+section('心情')+'<section class="card mood"><div class="moodButtons">'+moods.map(m=>button('mood','<span>'+m[1]+'</span>'+m[2],'data-id="'+m[0]+'" aria-pressed="'+(e.mood===m[0])+'"',e.mood===m[0]?'chosen':'')).join('')+'</div>'+field('今天有什么特别或开心的事情？','highlight',e.highlight,'例如：跟朋友一起吃早餐。')+field('今天学到的一件事（选填）','learning',e.learning,'例如：学会一个 AI 技巧。')+field('明天想完成的一件事（选填）','tomorrow',e.tomorrow,'例如：整理衣橱一小格。')+field('感受 / Remarks','note',e.note,'今天想对自己说些什么？','textarea',5000)+'</section><div class="saveFooter">'+button('save','✓ 保存当天的记录','','primary')+'<p class="muted">自动保存到本机</p></div>'}
+function dailyHTML(){const e=entry(),t=currentTrip();return front(e,t)+waterHTML(e)+mealTabs(e)+extraDailyHTML(e)+(t?'':travelHTML(t))+section('心情')+'<section class="card mood">'+panorama('sky',e)+'<div class="moodButtons">'+moods.map(m=>button('mood','<span>'+m[1]+'</span>'+m[2],'data-id="'+m[0]+'" aria-pressed="'+(e.mood===m[0])+'"',e.mood===m[0]?'chosen':'')).join('')+'</div>'+field('今天有什么特别或开心的事情？','highlight',e.highlight,'例如：跟朋友一起吃早餐。')+field('今天学到的一件事（选填）','learning',e.learning,'例如：学会一个 AI 技巧。')+field('明天想完成的一件事（选填）','tomorrow',e.tomorrow,'例如：整理衣橱一小格。')+field('感受 / Remarks','note',e.note,'今天想对自己说些什么？','textarea',5000)+'</section><div class="saveFooter">'+button('save','✓ 保存当天的记录','','primary')+'<p class="muted">自动保存到本机</p></div>'}
 function travelHTML(t){return '<section class="travel"><div class="travelHead"><div class="tileIcon">✈️</div><div><strong>'+esc(t?'旅行中 · '+t.place:'旅行安排')+'</strong><small>'+esc(t?short(t.start)+' 至 '+short(t.end)+' · 运动目标暂停':'')+'</small></div>'+button('triptoggle',tripOpen?'关闭':'管理旅行')+'</div>'+(t?'<p>三餐、饮水、心情与旅行见闻可以照常记录。</p>'+(t.note?'<p>'+esc(t.note)+'</p>':''):'')+(tripOpen?'<div class="formbox"><h3>'+(tripDraft.id?'编辑旅行':'登记一段旅行')+'</h3>'+field('旅行地点','trip.place',tripDraft.place,'例如：贵州、冰岛','text',120)+'<div class="timegrid">'+field('开始日期','trip.start',tripDraft.start,'','date')+field('结束日期','trip.end',tripDraft.end,'','date')+'</div>'+field('旅行备注（选填）','trip.note',tripDraft.note,'旅行安排或旅程','textarea',500)+button('tripsave','保存旅行日期','','primary')+(db.trips.length?'<h3 style="margin-top:17px">已登记旅行</h3>'+db.trips.map(r=>'<div class="triprow"><div><b>'+esc(r.place)+'</b><small>'+esc(r.start)+' 至 '+esc(r.end)+'</small></div>'+button('tripedit','编辑','data-id="'+esc(r.id)+'"')+button('tripdelete','移除','data-id="'+esc(r.id)+'"','delete')+'</div>').join(''):'')+'</div>':'')+'</section>'}
 function habitHTML(h,e,trip){const v=e.values[h.id];const unit=h.kind==='hours'?'小时':'分钟';const sport=['gym','practice'].includes(h.id);const rest=trip&&sport;const note=h.kind==='check'?'完成就打勾':rest?'旅行日 · 运动随意':h.goal>0?'参考目标 '+h.goal+' '+unit:'记录实际时长';let fast=h.kind==='hours'?[6,7,8]:h.id==='gym'?[30,60]:h.id==='practice'?[10,15,20]:h.id==='tv'?[30,60,120]:[5,15,30];
 return '<div class="habit"><div class="habitMain"><div class="tileIcon '+esc(h.group)+'">'+esc(h.icon)+'</div><div class="habitName"><b>'+esc(h.name)+'</b><small>'+note+'</small></div>'+(h.kind==='check'?button('check',positive(v)?'✓':'','data-id="'+esc(h.id)+'" aria-label="'+esc(h.name)+'" aria-pressed="'+positive(v)+'"','checkmark '+(positive(v)?'on':'')):'<div class="unitInput"><input type="number" aria-label="'+esc(h.name)+'" data-field="value.'+esc(h.id)+'" min="0" max="'+(h.kind==='hours'?24:1440)+'" step="'+(h.kind==='hours'?'0.25':1)+'" inputmode="decimal" value="'+(typeof v==='number'?v:'')+'" placeholder="—"><span>'+unit+'</span></div>')+'</div>'+(h.kind==='check'?'':'<div class="habitExtra">'+(h.id==='gym'?'<input class="textinput" data-field="course" maxlength="100" placeholder="实际运动课程" value="'+esc(e.course)+'">':'')+'<div class="quick">'+fast.map(n=>button('quick',n+unit,'data-id="'+esc(h.id)+'" data-val="'+n+'"',v===n?'selected':'')).join('')+(!rest&&h.goal>0&&!fast.includes(h.goal)?button('quick','✓ 达目标','data-id="'+esc(h.id)+'" data-val="'+h.goal+'"'):'')+'</div>'+(h.id==='sleep'?'<div class="sleepbox"><div class="timegrid">'+field('昨晚几点睡','bedtime',e.bedtime,'','time')+field('今早几点起','wakeTime',e.wakeTime,'','time')+'</div><div class="sleepcalc" id="sleepcalc">'+sleepCalcHTML(e)+'</div><p class="muted" style="margin:7px 0 0">睡眠时长可以按实际睡着的时间填写。</p></div>':'')+'</div>')+'</div>'}
@@ -234,7 +304,21 @@ function flowWater(){
 }
 
 function mealHTML(e){return section('每日饮食记录','时间与食物 · 选填')+'<section class="card">'+meals.map(([id,icon,label,hint])=>{const m=e.meals[id]||{time:'',food:''};return '<div class="meal"><div class="mealHead"><span class="tileIcon">'+icon+'</span><strong>'+label+'</strong><label class="mealTime">用餐时间<input aria-label="'+label+'时间" type="time" '+attrs('meal.'+id+'.time',m.time)+'></label></div>'+field('吃了什么？','meal.'+id+'.food',m.food,hint)+'</div>'}).join('')+'</section>'}
-function extraCard(id,icon,title,subtitle,body,open=false){return '<details class="card extraCard" '+(open?'open':'')+' data-extra="'+id+'"><summary><span class="tileIcon">'+icon+'</span><span class="extraTitle"><b>'+title+'</b><small id="summary-'+id+'">'+esc(subtitle)+'</small></span><span class="expandMark" aria-hidden="true">⌄</span></summary><div class="extraBody">'+body+'</div></details>'}
+function miniScene(key,e){
+ let art='';
+ if(key==='work'){
+ const minutes=Math.round((e.workHours||0)*60);
+ art=`<circle cx="21" cy="21" r="17" fill="#e0d8ff" stroke="#6d51af" stroke-width="2"/><g stroke="#493679" stroke-width="3" stroke-linecap="round"><path d="M21 21V11" transform="rotate(${minutes/2} 21 21)"/><path d="M21 21V8" stroke="#db6084" transform="rotate(${minutes*6} 21 21)"/></g>`;
+ }else if(key==='weight'){
+ art=`<rect x="3" y="5" width="36" height="32" rx="9" fill="#c1eee5"/><path d="M9 20a12 12 0 0 1 24 0" fill="white" stroke="#397469"/><path d="M21 20v-10" stroke="#d85b66" stroke-width="2.5" transform="rotate(${e.weightKg?Math.min(80,e.weightKg-70):-80} 21 20)"/><circle cx="21" cy="20" r="2.5" fill="#397469"/>`;
+ }else if(key==='expense'){
+ art='<path d="M6 19H36V37H6Z" fill="#6655a5"/>'+Array.from({length:Math.min(5,e.expenses.filter(x=>x.amount>0).length)},(_,i)=>`<ellipse cx="21" cy="${20-i*3.5}" rx="11" ry="4" fill="#ffd567" stroke="#cc762f"/>`).join('')+'<rect x="3" y="21" width="36" height="17" rx="5" fill="#9683e5"/><circle cx="31" cy="29" r="3" fill="#ffe197"/>';
+ }else{
+ art='<rect x="9" y="10" width="24" height="28" rx="6" fill="#a7e0c8"/><rect x="11" y="4" width="20" height="7" rx="2" fill="#417763"/>'+Array.from({length:Math.min(6,e.supplements.filter(x=>x.taken).length)},(_,i)=>`<path d="M${13+9*(i%2)} ${33-7*Math.floor(i/2)}l4 -2" stroke="white" stroke-width="4" stroke-linecap="round"/>`).join('');
+ }
+ return '<svg class="tinyArt" aria-hidden="true" width="42" height="42" viewBox="0 0 42 42">'+art+'</svg>'
+}
+function extraCard(id,icon,title,subtitle,body,open=false){return '<details class="card extraCard" '+(open?'open':'')+' data-extra="'+id+'"><summary>'+miniScene(id,entry())+'<span class="extraTitle"><b>'+title+'</b><small id="summary-'+id+'">'+esc(subtitle)+'</small></span><span class="expandMark" aria-hidden="true">⌄</span></summary><div class="extraBody">'+body+'</div></details>'}
 function numberField(label,name,val,min,max,step,placeholder){return '<label class="field">'+esc(label)+'<input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" '+attrs(name,val)+' placeholder="'+esc(placeholder)+'"></label>'}
 function expenseItem(x,i){return '<div class="extraItem"><div class="itemHead"><b>开销 '+(i+1)+'</b>'+button('expenseRemove','移除','data-id="'+esc(x.id)+'"','textRemove')+'</div><div class="timegrid"><label class="field">类别<select data-field="expense.'+esc(x.id)+'.category">'+expenseCats.map(c=>'<option value="'+esc(c)+'" '+(x.category===c?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label>'+numberField('金额（RM）','expense.'+x.id+'.amount',x.amount,0,100000000,'0.01','0.00')+'</div>'+field('说明（选填）','expense.'+x.id+'.note',x.note,'例如：买早餐 / 家用品','text',250)+'</div>'}
 function supplementItem(x,i){return '<div class="extraItem"><div class="itemHead"><b>保健品 '+(i+1)+'</b>'+button('suppRemove','移除','data-id="'+esc(x.id)+'"','textRemove')+'</div>'+field('名称','supp.'+x.id+'.name',x.name,'输入保健品名称','text',100)+'<div class="suppCheck"><label><input type="checkbox" data-field="supp.'+esc(x.id)+'.taken" '+(x.taken?'checked':'')+'> 今天有吃</label></div>'+field('份量 / 时间 / 备注（选填）','supp.'+x.id+'.note',x.note,'按实际情况填写','text',250)+'</div>'}
@@ -286,7 +370,14 @@ else if(f.startsWith('meal.')){const [,m,k]=f.split('.');if(!meals.some(x=>x[0]=
 else if(f==='waterMl'){e.waterMl=v===''?null:num(Math.round(Number(v)),20000);if($('waterLiters'))$('waterLiters').innerHTML=(typeof e.waterMl==='number'?liters(e.waterMl):'0')+' <small>L</small>';flowWater()}
 else if(['bedtime','wakeTime'].includes(f)){e[f]=time(v);if($('sleepcalc'))$('sleepcalc').innerHTML=sleepCalcHTML(e)}
 else if(['course','highlight','note','learning','tomorrow'].includes(f))e[f]=clean(v,f==='course'?100:5000);else return;
-refreshExtraSummary(e);save()}
+refreshExtraSummary(e);save();
+if(f.startsWith('value.')){const art=document.querySelector('#drawer .vista');if(art)art.outerHTML=panorama(opened,e)}
+if(f.startsWith('meal.')){const m=e.meals[meals[mealIndex][0]],status=$('dishStatus');if(status&&m){const text=m.food?.trim()||m.time?'已记录 ✓':'待记录';if(status.textContent!==text){status.textContent=text;pulse(status,'bounce')}}}
+if(['workHours','weightKg'].includes(f)||f.endsWith('.amount')||f.endsWith('.taken')){
+ const key=f==='workHours'?'work':f==='weightKg'?'weight':f.endsWith('.amount')?'expense':'supp';
+ const spark=document.querySelector('[data-extra="'+key+'"] .tinyArt');if(spark)spark.outerHTML=miniScene(key,e)
+}
+}
 function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function backup(){download('快乐成长日记_备份_'+nowDate()+'.json',JSON.stringify(db,null,2),'application/json;charset=utf-8')}
 function csv(){const quote=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const dates=new Set(Object.keys(db.entries));for(const t of db.trips)for(let day=t.start;day<=t.end;day=shift(day,1))dates.add(day);const head=['日期',...db.habits.map(h=>h.name+(h.kind==='hours'?'（小时）':h.kind==='minutes'?'（分钟）':'')),'实际课程','饮水量（ml）','饮水量（L）','昨晚睡觉','今早起床',...meals.flatMap(m=>[m[2]+'时间',m[2]+'食物']),'工作小时','工作 Remarks','体重 kg','开销合计 RM','开销明细','保健品','心情','特别的事','学习收获','明日事项','备注','旅行地点','旅行开始','旅行结束','旅行备注'];const lines=[head,...Array.from(dates).sort().map(day=>{const e=entry(day),t=currentTrip(day);return[day,...db.habits.map(h=>typeof e.values[h.id]==='boolean'?(e.values[h.id]?'完成':'未完成'):e.values[h.id]??''),e.course,e.waterMl??'',typeof e.waterMl==='number'?liters(e.waterMl):'',e.bedtime,e.wakeTime,...meals.flatMap(m=>[e.meals[m[0]]?.time||'',e.meals[m[0]]?.food||'']),e.workHours??'',e.workRemarks,e.weightKg??'',hasSpend(e)||e.noSpend?expenseTotal(e):'',e.expenses.filter(x=>x.amount!==null||x.note).map(x=>x.category+' '+(x.amount===null?'':'RM '+money(x.amount))+' '+x.note).join('；'),e.supplements.filter(x=>x.name.trim()).map(x=>x.name+' '+(x.taken?'已吃':'未勾选')+' '+x.note).join('；'),moods.find(m=>m[0]===e.mood)?.[2]||'',e.highlight,e.learning,e.tomorrow,e.note,t?.place||'',t?.start||'',t?.end||'',t?.note||'']})].map(r=>r.map(quote).join(',')).join('\r\n');download('快乐成长日记_'+nowDate()+'.csv','\ufeff'+lines,'text/csv;charset=utf-8')}
@@ -294,6 +385,7 @@ document.addEventListener('input',ev=>{if(ev.target instanceof HTMLElement&&ev.t
 document.addEventListener('change',ev=>{if(ev.target instanceof HTMLElement&&ev.target.matches('input[type=date],input[type=time],input[type=checkbox],select')&&ev.target.dataset.field)inputHandler(ev.target)});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-action]');if(!b||b.disabled)return;const a=b.dataset.action,id=b.dataset.id;let e;
 switch(a){
+case 'replay':{const svg=b.querySelector('svg');svg.replaceWith(svg.cloneNode(true));return}
 case 'slideTo':{const reel=document.querySelector('.reel');reel.scrollTo({left:reel.clientWidth*Number(b.dataset.val),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
 case 'story':{const group=baskets().find(g=>g.k===id);if(group){opened=id;render()}
  document.querySelector(group?'#drawer':id==='journey'?'.mealTabs':'.mood')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
@@ -347,5 +439,5 @@ $('backupFile').addEventListener('change',async e=>{const file=e.target.files?.[
 window.addEventListener('storage',event=>{if(event.key===STORAGE&&event.newValue){try{db=sanitize(JSON.parse(event.newValue));render()}catch(_){}}});
 if(readFailure)warn('本机资料无法读取或储存。请不要直接覆盖资料，可先在设置恢复已有备份。');
 render();
-if('serviceWorker' in navigator&&window.isSecureContext){(async()=>{try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const cache=await caches.open('happy-life-cloud-v6');const files=['./index.html','./app.js','./cloud-sync.js','./styles.css'];const checks=await Promise.all(files.map(path=>cache.match(new URL(path,document.baseURI).href)));$('readyStatus').textContent=checks.every(Boolean)?'离线已就绪':'请联网后重新打开';}catch(e){$('readyStatus').textContent='离线准备失败 · 请重开';console.warn(e)}})()}else $('readyStatus').textContent='当前浏览器未支持离线';
+if('serviceWorker' in navigator&&window.isSecureContext){(async()=>{try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const cache=await caches.open('happy-life-cloud-v7');const files=['./index.html','./app.js','./cloud-sync.js','./styles.css'];const checks=await Promise.all(files.map(path=>cache.match(new URL(path,document.baseURI).href)));$('readyStatus').textContent=checks.every(Boolean)?'离线已就绪':'请联网后重新打开';}catch(e){$('readyStatus').textContent='离线准备失败 · 请重开';console.warn(e)}})()}else $('readyStatus').textContent='当前浏览器未支持离线';
 

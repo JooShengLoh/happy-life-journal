@@ -113,3 +113,43 @@ body{background:radial-gradient(ellipse at 62% 5%,#231846,transparent 44rem),#0d
 .pourKeys button:last-child{background:#ffffff0d;border:1px solid #ffffff40;color:#d9eeff}
 .aqua .waterTop input{flex:1;min-width:0;max-width:130px;color:white;text-align:center;background:#07192d6b;border:1px solid #cbeeff45;border-radius:10px;margin:0 7px;padding:7px 2px;font-size:16px}
 @media(max-width:365px){.water.card.aqua{padding-right:10px;grid-template-columns:40% minmax(0,1fr)}.pourKeys{gap:4px}}
+/* Daily illustrated scenes */
+.vista{padding:0;display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;background:#182748;color:white;text-align:left}
+.vista svg{display:block;width:100%;height:auto;max-height:204px}
+.vista b,.vista span{position:absolute;top:10px;left:10px;font-size:14px;font-weight:600;background:#12173391;backdrop-filter:blur(8px);border-radius:40px;padding:6px 12px}
+.vista span{left:auto;right:10px;font:20px/30px system-ui;padding:0;width:30px;text-align:center}
+.mood .vista{border-radius:16px;margin-bottom:11px}
+.moodButtons .chosen[aria-pressed=true]{background:#eee7ff;color:#4a3580;border-color:#b9a4fa}
+.plating{display:flex;align-items:center;justify-content:center;gap:8%;background:linear-gradient(120deg,var(--dish),#fffbf3);padding:4px 0;overflow:hidden}
+.plating svg{width:38%;max-width:140px;display:block}
+.plating span{font-size:18px;font-weight:650}.plating small{display:block;margin-top:6px;font-size:13px;color:#574668}
+.tinyArt{flex-shrink:0}.extraCard:has(input:focus) .tinyArt{filter:drop-shadow(0 3px 5px #7275b035)}
+@media(prefers-reduced-motion:no-preference){
+.ride{animation:bikeRide 1.8s cubic-bezier(.19,.65,.28,1) both}
+.spoke{animation:wheelTurn 1.8s cubic-bezier(.19,.65,.28,1)}
+.leaf{animation:unfurl .65s cubic-bezier(.18,.75,.22,1.3) both}
+.rise{animation:liftMoon 1.1s ease-out both}
+.cloudDrift{animation:driftAcross 13s ease-in-out infinite alternate}
+.twinkle,.light{animation:glimmer 2.7s ease-in-out infinite alternate}
+.rain{animation:rainfall 1.2s linear infinite}
+.rainbow{stroke-dasharray:1;animation:paintArc 1.3s ease-out both}
+.smoke{animation:smokeTrail 4s infinite ease-out}
+.dishFood{transform-origin:60px 42px;animation:serveDish .7s cubic-bezier(.2,.8,.22,1.1) both}
+.tinyArt{animation:tinyJump .48s ease-out}
+.suppCheck input:checked{animation:pop .4s}
+.travelHead .tileIcon{animation:planeIn 1s ease-out both}
+.metric{animation:metricIn .48s ease-out both}.metric:nth-child(even){animation-delay:.08s}
+@keyframes bikeRide{from{transform:translateX(24px)}to{transform:translateX(var(--ride))}}
+@keyframes wheelTurn{to{transform:rotate(720deg)}}
+@keyframes unfurl{from{transform:scale(0) rotate(28deg)}to{transform:scale(1)}}
+@keyframes liftMoon{from{opacity:.1;transform:translate(-22px,67px)}}
+@keyframes driftAcross{from{transform:translateX(-12px)}to{transform:translateX(21px)}}
+@keyframes glimmer{from{opacity:.36}to{opacity:1}}
+@keyframes rainfall{from{transform:translate(12px,-10px)}to{transform:translate(-14px,128px)}}
+@keyframes paintArc{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes smokeTrail{from{transform:translate(0,0);opacity:.5}to{transform:translate(19px,-24px);opacity:0}}
+@keyframes serveDish{from{transform:rotate(-105deg) scale(.3);opacity:0}}
+@keyframes tinyJump{40%{transform:scale(1.13) rotate(-7deg)}}
+@keyframes planeIn{from{transform:translate(-28px,16px) rotate(-10deg);opacity:.1}}
+@keyframes metricIn{from{opacity:.3;transform:translateY(12px)}}
+}
