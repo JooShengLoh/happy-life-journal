@@ -100,3 +100,16 @@ body{background:radial-gradient(ellipse at 62% 5%,#231846,transparent 44rem),#0d
 .caption{inset:auto 15px 14px}.caption b{font-size:20px}.caption small{font-size:13px;color:#d7d5ec}
 @media(max-width:370px){.trace{left:43px;gap:2px}.trace i{width:4px}.slide{padding-left:5%}.dial{gap:5px}.dial:before{width:32px;height:32px}}
 @media(prefers-reduced-motion:no-preference){.scene{animation:breathePhoto 13s ease-in-out infinite alternate}@keyframes breathePhoto{to{transform:translate(var(--pan,0%),-50%) scale(1.09)}}}
+.water.card.aqua{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;background:radial-gradient(ellipse at 19% 83%,#1261a0,transparent 52%),linear-gradient(124deg,#154664,#12243f 65%,#162340);border:1px solid #7edffe45;color:white;padding:13px 16px 13px 3px;gap:3px}
+.flask svg{display:block;margin:auto;width:100%;height:auto;max-width:158px}
+.aqua .waterTop{display:block;padding:0;min-width:0}
+.aquaTitle,.aqua .waterTop label{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.aquaTitle button{color:#bdcfe2;font-size:13px;padding:9px 0 9px 12px}
+.aqua .waterTop strong{font:600 clamp(30px,8vw,41px)/1.2 system-ui;color:white;letter-spacing:-.04em;width:fit-content}
+.aqua .waterTop strong small{font-size:18px;color:#89efff}
+#bottleCount,.aqua .waterTop label{font-size:12px;color:#bddbed}
+.pourKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0 10px}
+.pourKeys button{border-radius:14px;background:linear-gradient(125deg,#98fff0,#62cfff);min-height:44px;color:#092a45;font-weight:650;padding:0;font-size:clamp(13px,3.6vw,16px)}
+.pourKeys button:last-child{background:#ffffff0d;border:1px solid #ffffff40;color:#d9eeff}
+.aqua .waterTop input{flex:1;min-width:0;max-width:130px;color:white;text-align:center;background:#07192d6b;border:1px solid #cbeeff45;border-radius:10px;margin:0 7px;padding:7px 2px;font-size:16px}
+@media(max-width:365px){.water.card.aqua{padding-right:10px;grid-template-columns:40% minmax(0,1fr)}.pourKeys{gap:4px}}

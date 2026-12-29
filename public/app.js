@@ -127,7 +127,98 @@ function travelHTML(t){return '<section class="travel"><div class="travelHead"><
 function habitHTML(h,e,trip){const v=e.values[h.id];const unit=h.kind==='hours'?'小时':'分钟';const sport=['gym','practice'].includes(h.id);const rest=trip&&sport;const note=h.kind==='check'?'完成就打勾':rest?'旅行日 · 运动随意':h.goal>0?'参考目标 '+h.goal+' '+unit:'记录实际时长';let fast=h.kind==='hours'?[6,7,8]:h.id==='gym'?[30,60]:h.id==='practice'?[10,15,20]:h.id==='tv'?[30,60,120]:[5,15,30];
 return '<div class="habit"><div class="habitMain"><div class="tileIcon '+esc(h.group)+'">'+esc(h.icon)+'</div><div class="habitName"><b>'+esc(h.name)+'</b><small>'+note+'</small></div>'+(h.kind==='check'?button('check',positive(v)?'✓':'','data-id="'+esc(h.id)+'" aria-label="'+esc(h.name)+'" aria-pressed="'+positive(v)+'"','checkmark '+(positive(v)?'on':'')):'<div class="unitInput"><input type="number" aria-label="'+esc(h.name)+'" data-field="value.'+esc(h.id)+'" min="0" max="'+(h.kind==='hours'?24:1440)+'" step="'+(h.kind==='hours'?'0.25':1)+'" inputmode="decimal" value="'+(typeof v==='number'?v:'')+'" placeholder="—"><span>'+unit+'</span></div>')+'</div>'+(h.kind==='check'?'':'<div class="habitExtra">'+(h.id==='gym'?'<input class="textinput" data-field="course" maxlength="100" placeholder="实际运动课程" value="'+esc(e.course)+'">':'')+'<div class="quick">'+fast.map(n=>button('quick',n+unit,'data-id="'+esc(h.id)+'" data-val="'+n+'"',v===n?'selected':'')).join('')+(!rest&&h.goal>0&&!fast.includes(h.goal)?button('quick','✓ 达目标','data-id="'+esc(h.id)+'" data-val="'+h.goal+'"'):'')+'</div>'+(h.id==='sleep'?'<div class="sleepbox"><div class="timegrid">'+field('昨晚几点睡','bedtime',e.bedtime,'','time')+field('今早几点起','wakeTime',e.wakeTime,'','time')+'</div><div class="sleepcalc" id="sleepcalc">'+sleepCalcHTML(e)+'</div><p class="muted" style="margin:7px 0 0">睡眠时长可以按实际睡着的时间填写。</p></div>':'')+'</div>')+'</div>'}
 function sleepCalcHTML(e){const h=inBed(e.bedtime,e.wakeTime);return h===null?'':'<span>在床时长约 '+fmt(h)+' 小时</span>'+button('sleepcalc','填入时长')}
-function waterHTML(e){return ''+'<section class="card water"><div class="waterTop"><div class="tileIcon">💧</div><div><small>饮水</small><strong id="waterLiters">'+(typeof e.waterMl==='number'?liters(e.waterMl):'—')+' <small>L</small></strong></div><div class="unitInput"><input type="number" aria-label="饮水量毫升" inputmode="numeric" min="0" max="20000" step="1" placeholder="—" data-field="waterMl" value="'+(typeof e.waterMl==='number'?e.waterMl:'')+'"><span>ml</span></div></div><div class="quick">'+[150,250,500].map(n=>button('wateradd','+'+n+' ml','data-val="'+n+'"')).join('')+button('wateradd','−250 ml','data-val="-250"')+'</div><div class="waterFoot"><span class="muted"></span>'+button('waterclear','清空')+'</div></section>'}
+const bottleSize=2000;
+function bottleLabel(ml){return '第 '+Math.max(1,Math.ceil(ml/bottleSize))+' 瓶 · 每瓶 2 L'}
+function waterHTML(e){
+ const ml=e.waterMl??0;
+ return `<section class="card water aqua">
+ <div class="flask" aria-hidden="true">
+ <svg viewBox="0 0 150 260" width="150" height="260">
+ <defs>
+ <linearGradient id="glass"><stop stop-color="#85d1ec" stop-opacity=".65"/><stop offset=".07" stop-color="#fff" stop-opacity=".6"/><stop offset=".19" stop-color="#d1f8ff" stop-opacity=".14"/><stop offset=".55" stop-color="#59adc9" stop-opacity=".04"/><stop offset=".83" stop-color="#6fcbff" stop-opacity=".24"/><stop offset=".94" stop-color="#fff" stop-opacity=".52"/><stop offset="1" stop-color="#80a9ff" stop-opacity=".1"/></linearGradient>
+ <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#6cfff6"/><stop offset=".2" stop-color="#1bcce9"/><stop offset=".68" stop-color="#087ada"/><stop offset="1" stop-color="#113da5"/></linearGradient>
+ <linearGradient id="jet"><stop stop-color="#37d5ff"/><stop offset=".35" stop-color="white"/><stop offset=".65" stop-color="#91f9ff"/><stop offset="1" stop-color="#13aafa"/></linearGradient>
+ <radialGradient id="floor"><stop stop-color="#40c6ff" stop-opacity=".56"/><stop offset="1" stop-color="#188bfa" stop-opacity="0"/></radialGradient>
+ <path id="bodyGlass" d="M50 29 Q75 24 100 29V42 C100 54 127 54 127 77 V222 Q127 242 110 244 Q75 249 40 244 Q23 242 23 222 V77 C23 54 50 54 50 42 Z"/>
+ <clipPath id="insideGlass"><use href="#bodyGlass"/></clipPath>
+ </defs>
+ <ellipse cx="75" cy="245" rx="74" ry="15" fill="url(#floor)"/>
+ <use href="#bodyGlass" fill="#073962" fill-opacity=".32" stroke="#bcf7ff" stroke-width="1.5"/>
+ <g clip-path="url(#insideGlass)">
+ <path id="liquid" fill="url(#ocean)"/><path id="surface" fill="#86ffff" fill-opacity=".69" stroke="#ddffff" stroke-width="1.2"/>
+ <g id="air" stroke="white" fill="#c6ffff" fill-opacity=".34">${'<circle/>'.repeat(16)}</g>
+ <ellipse cx="75" cy="239" rx="48" ry="6" fill="#a5eeff" opacity=".28"/>
+ </g>
+ <use href="#bodyGlass" fill="url(#glass)"/>
+ <g stroke="#fff" fill="none" stroke-linecap="round">
+ <path d="M34 178 V78 Q34 67 47 61" opacity=".64" stroke-width="3"/>
+ <path d="M39 104 V80 M117 203V136" opacity=".5" stroke-width="1.5"/>
+ <path d="M32 221 Q31 235 44 237" opacity=".8" stroke-width="3"/>
+ </g>
+ <g fill="white" font-size="10" font-weight="600" text-anchor="end" style="filter:drop-shadow(0 1px 1px #00467a)">
+ ${Array.from({length:8},(_,i)=>'<path stroke="white" d="M116 '+(220-i*20)+'h-'+(i%2?14:7)+'"/>'+(i%2?'<text x="98" y="'+(223-i*20)+'">'+(i+1)*250+'</text>':'')).join('')}
+ </g>
+ <rect x="46" y="27" width="58" height="11" rx="5" fill="url(#glass)" stroke="#dfffff"/>
+ <ellipse cx="75" cy="27" rx="29" ry="4" fill="#195274" stroke="#d7ffff" stroke-width="2"/>
+ <path id="stream" fill="url(#jet)"/>
+ <g id="drops" fill="#bfffff">${'<circle/>'.repeat(8)}</g>
+ </svg></div>
+ <div class="waterTop"><div class="aquaTitle">今日饮水 ${button('waterclear','清空')}</div>
+ <strong id="waterLiters" aria-live="polite">${liters(ml)} <small>L</small></strong>
+ <span id="bottleCount">${bottleLabel(ml)}</span>
+ <div class="pourKeys">${[150,250,500,-250].map(n=>button('wateradd',(n>0?'+':'−')+Math.abs(n)+' ml','data-val="'+n+'"')).join('')}</div>
+ <label>总量 <input type="number" aria-label="饮水量毫升" inputmode="numeric" min="0" max="20000" step="1" placeholder="0" data-field="waterMl" value="${e.waterMl??''}"> ml</label></div></section>`
+}
+let stopWater,waterDay='',shownMl=0;
+function flowWater(){
+ stopWater?.();
+ const path=document.querySelector('#liquid');if(!path)return;
+ const goal=entry().waterMl??0;
+ if(waterDay!==date)shownMl=goal;
+ waterDay=date;
+ const from=shownMl,delta=goal-from,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const surface=$('surface'),jet=$('stream'),air=$('air').children,drops=$('drops').children;
+ $('bottleCount').textContent=bottleLabel(goal);
+ let frame,last=-100,start=performance.now(),visible=true;
+ const attr=(el,name,v)=>el.setAttribute(name,v),sin=Math.sin;
+ function bead(el,x,y,r){attr(el,'cx',x);attr(el,'cy',y);attr(el,'r',Math.max(0,r))}
+ function draw(now){
+  if(!visible||document.hidden)return;
+  if(!reduce)frame=requestAnimationFrame(draw);
+  if(now-last<33)return;last=now;
+  const t=reduce?3:Math.max(0,(now-start)/1000),p=Math.min(1,Math.max(0,(t-(delta>0?.16:0))/.92));
+  shownMl=from+delta*p*p*(3-2*p);
+  if(p===1)shownMl=goal;
+  const fill=shownMl>0?((shownMl-1e-7)%bottleSize+1e-7)/bottleSize:0;
+  const level=240-160*fill,force=delta&&!reduce?Math.min(1,t*6)*Math.exp(-3*Math.max(0,t-.83)):0;
+  const radius=Math.min(1,fill*18);
+  let front='',back='';
+  for(let i=0;i<=32;i++){
+   const x=21+i*108/32,h=level+radius*((1.4+force*4)*sin(i*.23+4*t)+(.6+force*2)*sin(i*.43-6*t)+force*4*Math.exp(-((i-16)**2)/12));
+   const rim=radius*4*Math.sqrt(1-(i/16-1)**2);
+   front+=(i?'L':'M')+x+' '+(h+rim).toFixed(2);
+   back='L'+x+' '+(h-rim).toFixed(2)+back;
+  }
+  attr(path,'d',fill?front+'L129 249H21Z':'');attr(surface,'d',fill?front+back+'Z':'');
+  const pouring=delta>0&&t<1.1&&!reduce;
+  const y=Math.min(level+2,t*1450),w=Math.max(0,Math.min(5,5*t*12,(1.1-t)*32));
+  attr(jet,'d',pouring?'M'+(75-w)+' 0 Q'+(73-w)+' '+y/2+' 72 '+y+'h6Q'+(77+w)+' '+y/2+' '+(75+w)+' 0Z':'');
+  for(let i=0;i<air.length;i++){
+   const a=(t*(.22+.12*(i%4))+i*.618)%1;
+   bead(air[i],40+i*29%70+3*sin(i+t*4),238-a*(238-level),fill?Math.min(1,fill*12)*(.6+i%3*.6)*sin(a*Math.PI):0);
+  }
+  for(let i=0;i<drops.length;i++){
+   const a=(t*2.3+i*.37)%1;
+   bead(drops[i],75+(i%2?1:-1)*a*(18+i*3),level-(68+i*6)*a*(1-a),pouring&&t>.16?1.8*(1-a):0);
+  }
+ }
+ function restart(){cancelAnimationFrame(frame);last=-100;draw(performance.now())}
+ const ob=typeof IntersectionObserver==='function'?new IntersectionObserver(([o])=>{visible=o.isIntersecting;restart()}):null;
+ ob?.observe(path.ownerSVGElement);document.addEventListener('visibilitychange',restart);
+ stopWater=()=>{ob?.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',restart);if(!visible)shownMl=goal};
+ restart();
+}
+
 function mealHTML(e){return section('每日饮食记录','时间与食物 · 选填')+'<section class="card">'+meals.map(([id,icon,label,hint])=>{const m=e.meals[id]||{time:'',food:''};return '<div class="meal"><div class="mealHead"><span class="tileIcon">'+icon+'</span><strong>'+label+'</strong><label class="mealTime">用餐时间<input aria-label="'+label+'时间" type="time" '+attrs('meal.'+id+'.time',m.time)+'></label></div>'+field('吃了什么？','meal.'+id+'.food',m.food,hint)+'</div>'}).join('')+'</section>'}
 function extraCard(id,icon,title,subtitle,body,open=false){return '<details class="card extraCard" '+(open?'open':'')+' data-extra="'+id+'"><summary><span class="tileIcon">'+icon+'</span><span class="extraTitle"><b>'+title+'</b><small id="summary-'+id+'">'+esc(subtitle)+'</small></span><span class="expandMark" aria-hidden="true">⌄</span></summary><div class="extraBody">'+body+'</div></details>'}
 function numberField(label,name,val,min,max,step,placeholder){return '<label class="field">'+esc(label)+'<input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" '+attrs(name,val)+' placeholder="'+esc(placeholder)+'"></label>'}
@@ -159,7 +250,7 @@ function render(scroll=false){
  const prev=$('view').dataset.screen;
  $('view').dataset.screen=page;
  document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false')});$('view').innerHTML=page==='daily'?dailyHTML():page==='stats'?statsHTML():page==='calendar'?calendarHTML():settingsHTML()+(window.cloudDiary?.html()||'');if(!scroll)document.querySelectorAll('details[data-extra]').forEach(x=>{if(expanded.includes(x.dataset.extra))x.open=true});
- wireStories();window.cloudDiary?.refresh();
+ wireStories();flowWater();window.cloudDiary?.refresh();
  if(prev!==page||scroll)pulse($('view'),'arrive');
  if(scroll)window.scrollTo(0,0)}
 function setPage(p){if(!['daily','stats','calendar','settings'].includes(p))return;if(p==='stats')anchor=date;if(p==='calendar')calendar=date.slice(0,7)+'-01';tripOpen=false;page=p;render(true)}
@@ -178,7 +269,7 @@ else if(f.startsWith('expense.')){const [,id,k]=f.split('.'),x=e.expenses.find(x
 else if(f.startsWith('supp.')){const [,id,k]=f.split('.'),x=e.supplements.find(x=>x.id===id);if(!x)return;if(k==='taken')x.taken=el.checked;else if(k==='name')x.name=clean(v,100);else if(k==='note')x.note=clean(v,250);else return}
 else if(f.startsWith('value.')){const id=f.slice(6),h=db.habits.find(x=>x.id===id);if(!h)return;e.values[id]=v===''?null:num(Number(v),h.kind==='hours'?24:1440);updateDone()}
 else if(f.startsWith('meal.')){const [,m,k]=f.split('.');if(!meals.some(x=>x[0]===m)||!['time','food'].includes(k))return;if(!e.meals[m])e.meals[m]={time:'',food:''};e.meals[m][k]=k==='time'?time(v):clean(v)}
-else if(f==='waterMl'){e.waterMl=v===''?null:num(Math.round(Number(v)),20000);if($('waterLiters'))$('waterLiters').innerHTML=(typeof e.waterMl==='number'?liters(e.waterMl):'—')+' <small>L</small>'}
+else if(f==='waterMl'){e.waterMl=v===''?null:num(Math.round(Number(v)),20000);if($('waterLiters'))$('waterLiters').innerHTML=(typeof e.waterMl==='number'?liters(e.waterMl):'0')+' <small>L</small>';flowWater()}
 else if(['bedtime','wakeTime'].includes(f)){e[f]=time(v);if($('sleepcalc'))$('sleepcalc').innerHTML=sleepCalcHTML(e)}
 else if(['course','highlight','note','learning','tomorrow'].includes(f))e[f]=clean(v,f==='course'?100:5000);else return;
 refreshExtraSummary(e);save()}
@@ -211,7 +302,7 @@ case 'check':e=ensure();e.values[id]=!positive(e.values[id]);break;
 case 'sleepcalc':e=ensure();{const h=inBed(e.bedtime,e.wakeTime);if(h!==null)e.values.sleep=Math.round(h*100)/100}break;
 case 'mood':e=ensure();e.mood=e.mood===id?'':id;break;
 case 'wateradd':e=ensure();e.waterMl=Math.max(0,Math.min(20000,(e.waterMl??0)+Number(b.dataset.val)));break;
-case 'waterclear':e=ensure();e.waterMl=null;break;
+case 'waterclear':if(!confirm('清空这一天的饮水量？'))return;e=ensure();e.waterMl=null;break;
 case 'expenseAdd':e=ensure();if(e.expenses.length>=100){alert('每天最多 100 笔开销。');return}e.expenses.push({id:makeId('expense'),category:'其他',amount:null,note:''});break;
 case 'expenseRemove':e=ensure();if(!confirm('移除这一笔开销？'))return;e.expenses=e.expenses.filter(x=>x.id!==id);break;
 case 'suppAdd':case 'suppReuse':e=ensure();if(e.supplements.length>=50){alert('每天最多 50 项保健品。');return}e.supplements.push({id:makeId('supp'),name:a==='suppReuse'?clean(b.dataset.name,100):'',taken:a==='suppReuse',note:''});break;
@@ -224,7 +315,7 @@ case 'csv':csv();return;
 case 'import':$('backupFile').click();return;
 default:return;
 }save();render();
- if(['quick','check','wateradd','mood'].includes(a)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(['quick','check','mood'].includes(a)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const target=document.querySelector(a==='wateradd'?'.waterTop':a==='mood'?'.chosen':'.drawer .selected');
  if(target){const rect=target.getBoundingClientRect();
  for(let i=0;i<16;i++){const star=document.createElement('i'),angle=i*2.4,r=32+Math.random()*48;
@@ -242,5 +333,5 @@ $('backupFile').addEventListener('change',async e=>{const file=e.target.files?.[
 window.addEventListener('storage',event=>{if(event.key===STORAGE&&event.newValue){try{db=sanitize(JSON.parse(event.newValue));render()}catch(_){}}});
 if(readFailure)warn('本机资料无法读取或储存。请不要直接覆盖资料，可先在设置恢复已有备份。');
 render();
-if('serviceWorker' in navigator&&window.isSecureContext){(async()=>{try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const cache=await caches.open('happy-life-cloud-v2');const files=['./index.html','./app.js','./cloud-sync.js','./styles.css'];const checks=await Promise.all(files.map(path=>cache.match(new URL(path,document.baseURI).href)));$('readyStatus').textContent=checks.every(Boolean)?'离线已就绪':'请联网后重新打开';}catch(e){$('readyStatus').textContent='离线准备失败 · 请重开';console.warn(e)}})()}else $('readyStatus').textContent='当前浏览器未支持离线';
+if('serviceWorker' in navigator&&window.isSecureContext){(async()=>{try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const cache=await caches.open('happy-life-cloud-v5');const files=['./index.html','./app.js','./cloud-sync.js','./styles.css'];const checks=await Promise.all(files.map(path=>cache.match(new URL(path,document.baseURI).href)));$('readyStatus').textContent=checks.every(Boolean)?'离线已就绪':'请联网后重新打开';}catch(e){$('readyStatus').textContent='离线准备失败 · 请重开';console.warn(e)}})()}else $('readyStatus').textContent='当前浏览器未支持离线';
 
