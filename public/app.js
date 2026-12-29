@@ -127,8 +127,12 @@ function travelHTML(t){return '<section class="travel"><div class="travelHead"><
 function habitHTML(h,e,trip){const v=e.values[h.id];const unit=h.kind==='hours'?'小时':'分钟';const sport=['gym','practice'].includes(h.id);const rest=trip&&sport;const note=h.kind==='check'?'完成就打勾':rest?'旅行日 · 运动随意':h.goal>0?'参考目标 '+h.goal+' '+unit:'记录实际时长';let fast=h.kind==='hours'?[6,7,8]:h.id==='gym'?[30,60]:h.id==='practice'?[10,15,20]:h.id==='tv'?[30,60,120]:[5,15,30];
 return '<div class="habit"><div class="habitMain"><div class="tileIcon '+esc(h.group)+'">'+esc(h.icon)+'</div><div class="habitName"><b>'+esc(h.name)+'</b><small>'+note+'</small></div>'+(h.kind==='check'?button('check',positive(v)?'✓':'','data-id="'+esc(h.id)+'" aria-label="'+esc(h.name)+'" aria-pressed="'+positive(v)+'"','checkmark '+(positive(v)?'on':'')):'<div class="unitInput"><input type="number" aria-label="'+esc(h.name)+'" data-field="value.'+esc(h.id)+'" min="0" max="'+(h.kind==='hours'?24:1440)+'" step="'+(h.kind==='hours'?'0.25':1)+'" inputmode="decimal" value="'+(typeof v==='number'?v:'')+'" placeholder="—"><span>'+unit+'</span></div>')+'</div>'+(h.kind==='check'?'':'<div class="habitExtra">'+(h.id==='gym'?'<input class="textinput" data-field="course" maxlength="100" placeholder="实际运动课程" value="'+esc(e.course)+'">':'')+'<div class="quick">'+fast.map(n=>button('quick',n+unit,'data-id="'+esc(h.id)+'" data-val="'+n+'"',v===n?'selected':'')).join('')+(!rest&&h.goal>0&&!fast.includes(h.goal)?button('quick','✓ 达目标','data-id="'+esc(h.id)+'" data-val="'+h.goal+'"'):'')+'</div>'+(h.id==='sleep'?'<div class="sleepbox"><div class="timegrid">'+field('昨晚几点睡','bedtime',e.bedtime,'','time')+field('今早几点起','wakeTime',e.wakeTime,'','time')+'</div><div class="sleepcalc" id="sleepcalc">'+sleepCalcHTML(e)+'</div><p class="muted" style="margin:7px 0 0">睡眠时长可以按实际睡着的时间填写。</p></div>':'')+'</div>')+'</div>'}
 function sleepCalcHTML(e){const h=inBed(e.bedtime,e.wakeTime);return h===null?'':'<span>在床时长约 '+fmt(h)+' 小时</span>'+button('sleepcalc','填入时长')}
-const bottleSize=2000;
-function bottleLabel(ml){return '第 '+Math.max(1,Math.ceil(ml/bottleSize))+' 瓶 · 每瓶 2 L'}
+function waterScale(ml){return Math.max(2000,Math.ceil(ml/2000)*2000)}
+function bottleLabel(ml){return '全天累计 · 刻度 '+waterScale(ml)/1000+' L'}
+function scaleMarks(ml){
+ const max=waterScale(ml);
+ return Array.from({length:8},(_,i)=>'<path stroke="white" d="M116 '+(220-i*20)+'h-'+(i%2?14:7)+'"/>'+(i%2?'<text x="99" y="'+(223-i*20)+'">'+(i+1)*max/8+'</text>':'')).join('')
+}
 function waterHTML(e){
  const ml=e.waterMl??0;
  return `<section class="card water aqua">
@@ -156,7 +160,11 @@ function waterHTML(e){
  <path d="M32 221 Q31 235 44 237" opacity=".8" stroke-width="3"/>
  </g>
  <g fill="white" font-size="10" font-weight="600" text-anchor="end" style="filter:drop-shadow(0 1px 1px #00467a)">
- ${Array.from({length:8},(_,i)=>'<path stroke="white" d="M116 '+(220-i*20)+'h-'+(i%2?14:7)+'"/>'+(i%2?'<text x="98" y="'+(223-i*20)+'">'+(i+1)*250+'</text>':'')).join('')}
+ <g id="mlScale">${scaleMarks(ml)}</g>
+ </g>
+ <g id="mlFlag" transform="translate(0 ${240-160*ml/waterScale(ml)})">
+ <path fill="#07304f" stroke="#99f7ff" d="M7 -10H54L62 0L54 10H7Q2 10 2 5V-5Q2 -10 7 -10Z"/>
+ <text id="flagValue" x="30" y="3.6" font-size="10" font-weight="700" text-anchor="middle" fill="white">${ml} ml</text>
  </g>
  <rect x="46" y="27" width="58" height="11" rx="5" fill="url(#glass)" stroke="#dfffff"/>
  <ellipse cx="75" cy="27" rx="29" ry="4" fill="#195274" stroke="#d7ffff" stroke-width="2"/>
@@ -178,7 +186,10 @@ function flowWater(){
  waterDay=date;
  const from=shownMl,delta=goal-from,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const surface=$('surface'),jet=$('stream'),air=$('air').children,drops=$('drops').children;
+ const scale=waterScale(goal);
  $('bottleCount').textContent=bottleLabel(goal);
+ $('mlScale').innerHTML=scaleMarks(goal);
+ const flag=$('mlFlag'),amount=$('flagValue');
  let frame,last=-100,start=performance.now(),visible=true;
  const attr=(el,name,v)=>el.setAttribute(name,v),sin=Math.sin;
  function bead(el,x,y,r){attr(el,'cx',x);attr(el,'cy',y);attr(el,'r',Math.max(0,r))}
@@ -189,7 +200,10 @@ function flowWater(){
   const t=reduce?3:Math.max(0,(now-start)/1000),p=Math.min(1,Math.max(0,(t-(delta>0?.16:0))/.92));
   shownMl=from+delta*p*p*(3-2*p);
   if(p===1)shownMl=goal;
-  const fill=shownMl>0?((shownMl-1e-7)%bottleSize+1e-7)/bottleSize:0;
+  const fill=Math.min(1,shownMl/scale);
+  attr(flag,'transform','translate(0 '+(240-160*fill)+')');
+  const label=Math.round(shownMl)+' ml';
+  if(amount.textContent!==label)amount.textContent=label;
   const level=240-160*fill,force=delta&&!reduce?Math.min(1,t*6)*Math.exp(-3*Math.max(0,t-.83)):0;
   const radius=Math.min(1,fill*18);
   let front='',back='';
@@ -333,5 +347,5 @@ $('backupFile').addEventListener('change',async e=>{const file=e.target.files?.[
 window.addEventListener('storage',event=>{if(event.key===STORAGE&&event.newValue){try{db=sanitize(JSON.parse(event.newValue));render()}catch(_){}}});
 if(readFailure)warn('本机资料无法读取或储存。请不要直接覆盖资料，可先在设置恢复已有备份。');
 render();
-if('serviceWorker' in navigator&&window.isSecureContext){(async()=>{try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const cache=await caches.open('happy-life-cloud-v5');const files=['./index.html','./app.js','./cloud-sync.js','./styles.css'];const checks=await Promise.all(files.map(path=>cache.match(new URL(path,document.baseURI).href)));$('readyStatus').textContent=checks.every(Boolean)?'离线已就绪':'请联网后重新打开';}catch(e){$('readyStatus').textContent='离线准备失败 · 请重开';console.warn(e)}})()}else $('readyStatus').textContent='当前浏览器未支持离线';
+if('serviceWorker' in navigator&&window.isSecureContext){(async()=>{try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const cache=await caches.open('happy-life-cloud-v6');const files=['./index.html','./app.js','./cloud-sync.js','./styles.css'];const checks=await Promise.all(files.map(path=>cache.match(new URL(path,document.baseURI).href)));$('readyStatus').textContent=checks.every(Boolean)?'离线已就绪':'请联网后重新打开';}catch(e){$('readyStatus').textContent='离线准备失败 · 请重开';console.warn(e)}})()}else $('readyStatus').textContent='当前浏览器未支持离线';
 

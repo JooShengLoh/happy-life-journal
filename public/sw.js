@@ -1,4 +1,4 @@
-const CACHE='happy-life-cloud-v5';
+const CACHE='happy-life-cloud-v6';
 const ROOT=new URL('./',self.registration.scope).href;
 const INDEX=new URL('./index.html',ROOT).href;
 const ASSETS=['./moments.webp','./styles.css','./app.js','./cloud-sync.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
